@@ -48,6 +48,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.monitor_scheduled_query_rules_logs : (
+        !strcontains(v.name, "<") && !strcontains(v.name, ">") && !strcontains(v.name, "*") && !strcontains(v.name, "%") && !strcontains(v.name, "&") && !strcontains(v.name, ":") && !strcontains(v.name, "\\") && !strcontains(v.name, "?") && !strcontains(v.name, "+") && !strcontains(v.name, "/")
+      )
+    ])
+    error_message = "must not contain any of: <>*%&:\\?+/"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_scheduled_query_rules_logs : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -68,6 +76,14 @@ EOT
       )
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_scheduled_query_rules_logs : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
   }
   validation {
     condition = alltrue([
@@ -117,6 +133,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 10 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
