@@ -99,6 +99,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.monitor_scheduled_query_rules_logs : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_scheduled_query_rules_logs : (
+        v.authorized_resource_ids == null || (alltrue([for x in v.authorized_resource_ids : can(regex("^(/[^/]+/[^/]+)+$", x))]))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_scheduled_query_rules_logs : (
         alltrue([for item in v.criteria.dimension : (length(item.name) > 0)])
       )
     ])
@@ -110,7 +126,7 @@ EOT
         alltrue([for item in v.criteria.dimension : (item.operator == null || (contains(["Include"], item.operator)))])
       )
     ])
-    error_message = "must be one of: Include"
+    error_message = "must be one of: \"Include\""
   }
   validation {
     condition = alltrue([
@@ -131,6 +147,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.monitor_scheduled_query_rules_logs : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.data_source_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_scheduled_query_rules_logs : (
         v.description == null || (length(v.description) >= 1 && length(v.description) <= 4096)
       )
     ])
@@ -144,6 +168,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
